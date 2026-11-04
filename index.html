@@ -21,8 +21,8 @@ h1{margin:0;font-size:2rem;font-weight:800;color:var(--gold)}
 .sun{display:none}
 :root[data-theme="light"] .sun{display:block}:root[data-theme="light"] .moon{display:none}
 :root:not([data-theme="light"]) .moon{display:block}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px;gap:4px}
-.tab{font:700 1.05rem Cairo,sans-serif;border:0;background:none;color:var(--mute);padding:12px 4px;border-radius:14px;cursor:pointer;transition:background .25s,color .25s}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:4px;gap:4px}
+.tab{font:700 .95rem Cairo,sans-serif;border:0;background:none;color:var(--mute);padding:12px 2px;border-radius:14px;cursor:pointer;transition:background .25s,color .25s}
 .tab[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
 .bar{height:6px;background:var(--ring);border-radius:8px;margin:16px 0 12px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:8px;transition:width .35s}
@@ -60,6 +60,21 @@ h1{margin:0;font-size:2rem;font-weight:800;color:var(--gold)}
 .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
 .sm{font:600 .95rem Cairo,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:14px;cursor:pointer}
 .row2 span{color:var(--mute);font-weight:600}
+.ptl{display:flex;gap:8px;align-items:center}
+.ptl select{flex:1;min-width:0;font:600 1rem Cairo,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.pmsg{color:var(--mute);font-size:.85rem;min-height:1.2em;margin:6px 2px 0}
+.ptd{text-align:center;color:var(--mute);font-weight:600;font-size:.95rem;margin:8px 0 12px}
+.pnext{background:var(--card);border:1.5px solid var(--gold);border-radius:20px;padding:14px 16px;text-align:center;margin-bottom:12px}
+.pnext .pl{color:var(--mute);font-size:.9rem}
+.pnext .pn{color:var(--gold);font-size:1.8rem;font-weight:800;margin:2px 0}
+.pnext .pc{font-weight:600}
+.plist{display:grid;gap:8px}
+.prow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;font-weight:600;font-size:1.05rem}
+.prow span:last-child{color:var(--mute)}
+.prow.past{opacity:.65}
+.prow.nxt{border-color:var(--gold)}
+.prow.nxt span{color:var(--gold);font-weight:800}
+.ok{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -76,9 +91,10 @@ h1{margin:0;font-size:2rem;font-weight:800;color:var(--gold)}
     <button class="tab" role="tab" data-t="m" aria-selected="true">الصباح</button>
     <button class="tab" role="tab" data-t="e" aria-selected="false">المساء</button>
     <button class="tab" role="tab" data-t="s" aria-selected="false">السبحة</button>
+    <button class="tab" role="tab" data-t="p" aria-selected="false">المواقيت</button>
   </div>
   <div class="bar" id="bar"><i id="fill"></i></div>
-  <div class="meta">
+  <div class="meta" id="meta">
     <span class="cnt" id="cnt"></span>
     <button class="reset" id="reset">ابدأ من جديد</button>
   </div>
@@ -91,6 +107,16 @@ h1{margin:0;font-size:2rem;font-weight:800;color:var(--gold)}
       <span class="pearl"><b id="num">0</b></span>
     </button>
     <div class="row2"><button class="sm" id="undo">تراجع</button><span id="rnd"></span><button class="sm" id="tgt"></button></div>
+  </section>
+  <section id="pt" hidden>
+    <div class="ptl">
+      <select id="city" aria-label="المدينة"></select>
+      <button class="sm" id="gps">تحديد موقعي</button>
+    </div>
+    <p class="pmsg" id="pmsg" aria-live="polite"></p>
+    <div class="ptd" id="ptd"></div>
+    <div class="pnext" id="pnext"></div>
+    <div class="plist" id="plist"></div>
   </section>
   <p class="fin" id="fin" aria-live="polite"></p>
 </main>
@@ -157,12 +183,13 @@ function setTab(t){tab=t;document.querySelectorAll(".tab").forEach(function(x){x
 document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
 $("reset").onclick=function(){if(tab==="s"){TS.n[TS.p]=0;tsSave();tsNum();return}left[tab]=fresh(tab);save();render()};
 function show(){
- var s=tab==="s";
- $("list").hidden=s;$("bar").hidden=s;$("tsb").hidden=!s;
- $("ttl").textContent={m:"أذكار الصباح",e:"أذكار المساء",s:"السبحة"}[tab];
+ var s=tab==="s",p=tab==="p";
+ $("list").hidden=s||p;$("bar").hidden=s||p;$("meta").hidden=p;
+ $("tsb").hidden=!s;$("pt").hidden=!p;
+ $("ttl").textContent={m:"أذكار الصباح",e:"أذكار المساء",s:"السبحة",p:"مواقيت الصلاة"}[tab];
  $("reset").textContent=s?"تصفير":"ابدأ من جديد";
  $("fin").textContent="";
- if(s)tsRender();else render();
+ if(s)tsRender();else if(p){ptSel();ptRender()}else render();
 }
 var PH=["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله","اللهم صلِّ على محمد"];
 var TS={p:0,t:33,n:PH.map(function(){return 0})};
@@ -190,6 +217,92 @@ $("bead").onclick=function(){
 };
 $("undo").onclick=function(){TS.n[TS.p]=Math.max(0,TS.n[TS.p]-1);tsSave();tsNum()};
 $("tgt").onclick=function(){TS.t=TS.t===33?100:(TS.t===100?0:33);tsSave();tsNum()};
+
+/* ===== مواقيت الصلاة (حساب محلي - طريقة الهيئة المصرية العامة للمساحة) ===== */
+var CT=[
+["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],["الإسكندرية",31.2001,29.9187],
+["بنها",30.4660,31.1848],["طنطا",30.7865,31.0004],["المنصورة",31.0409,31.3785],
+["الزقازيق",30.5877,31.5021],["دمياط",31.4165,31.8133],["كفر الشيخ",31.1107,30.9388],
+["دمنهور",31.0341,30.4682],["شبين الكوم",30.5972,31.0099],["بورسعيد",31.2653,32.3019],
+["الإسماعيلية",30.5965,32.2715],["السويس",29.9668,32.5498],["العريش",31.1316,33.7984],
+["الفيوم",29.3084,30.8428],["بني سويف",29.0661,31.0994],["المنيا",28.1099,30.7503],
+["أسيوط",27.1783,31.1859],["سوهاج",26.5591,31.6948],["قنا",26.1551,32.7160],
+["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],
+["شرم الشيخ",27.9158,34.3300],["مرسى مطروح",31.3543,27.2373]
+];
+var PN=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
+var P={c:0,g:null,u:false};
+try{var sp=JSON.parse(get("adhkar-loc"));if(sp&&typeof sp.c==="number"&&CT[sp.c])P=sp}catch(e){}
+function pSave(){put("adhkar-loc",JSON.stringify(P))}
+function rad(x){return x*Math.PI/180}
+function deg(x){return x*180/Math.PI}
+function fa(x){x=x%360;return x<0?x+360:x}
+function fh(x){x=x%24;return x<0?x+24:x}
+function jdate(y,m,d){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function calc(dt,lat,lng){
+ var tz=-dt.getTimezoneOffset()/60;
+ var J=jdate(dt.getFullYear(),dt.getMonth()+1,dt.getDate())-lng/360;
+ var d=J+0.5-2451545;
+ var g=rad(fa(357.529+0.98560028*d)),q=fa(280.459+0.98564736*d);
+ var L=rad(fa(q+1.915*Math.sin(g)+0.020*Math.sin(2*g)));
+ var e=rad(23.439-0.00000036*d);
+ var RA=fh(deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)))/15);
+ var dc=Math.asin(Math.sin(e)*Math.sin(L));
+ var eq=q/15-RA;if(eq>12)eq-=24;if(eq<-12)eq+=24;
+ var mid=12-eq+tz-lng/15,phi=rad(lat);
+ function t(alt){
+  var c=(Math.sin(rad(alt))-Math.sin(phi)*Math.sin(dc))/(Math.cos(phi)*Math.cos(dc));
+  c=Math.max(-1,Math.min(1,c));return deg(Math.acos(c))/15;
+ }
+ var asrAlt=deg(Math.atan(1/(1+Math.tan(Math.abs(phi-dc)))));
+ return [mid-t(-19.5),mid-t(-0.833),mid,mid+t(asrAlt),mid+t(-0.833),mid+t(-17.5)];
+}
+function coords(){var c=(P.u&&P.g)?[0,P.g.lat,P.g.lng]:CT[P.c];return {lat:c[1],lng:c[2]}}
+function dayTimes(dt,c){
+ var base=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()).getTime();
+ return calc(dt,c.lat,c.lng).map(function(h){return new Date(base+Math.round(h*60)*60000)});
+}
+function fmt(d){var h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+":"+(m<10?"0":"")+m+" "+(h<12?"ص":"م")}
+function dl(d){try{return d.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})}catch(e){return ""}}
+function ptSel(){
+ var s=$("city"),h="";
+ if(P.g)h+='<option value="g">موقعي الحالي</option>';
+ CT.forEach(function(c,i){h+='<option value="'+i+'">'+c[0]+'</option>'});
+ s.innerHTML=h;s.value=(P.u&&P.g)?"g":String(P.c);
+}
+function ptRender(){
+ var now=new Date(),c=coords(),T=dayTimes(now,c),nx=-1,i;
+ for(i=0;i<6;i++){if(i!==1&&T[i]>now){nx=i;break}}
+ var nt,nn;
+ if(nx<0){nt=dayTimes(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12),c)[0];nn=0}
+ else{nt=T[nx];nn=nx}
+ var s=Math.max(0,Math.floor((nt-now)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+ var cd=h>0?"بعد "+h+":"+(m<10?"0":"")+m+" ساعة":(m>0?"بعد "+m+" دقيقة":"بعد أقل من دقيقة");
+ $("ptd").textContent=dl(now);
+ $("pnext").innerHTML='<div class="pl">الصلاة القادمة</div><div class="pn">'+PN[nn]+'</div><div class="pc">'+cd+'</div>';
+ var html="";
+ for(i=0;i<6;i++){
+  var past=T[i]<=now;
+  html+='<div class="prow'+(nx===i?" nxt":"")+(past?" past":"")+'"><span>'+PN[i]+'</span><span>'+fmt(T[i])+(past&&i!==1?' <b class="ok">✓</b>':'')+'</span></div>';
+ }
+ $("plist").innerHTML=html;
+}
+$("city").onchange=function(){
+ var v=this.value;
+ if(v==="g")P.u=true;else{P.u=false;P.c=+v}
+ pSave();ptRender();
+};
+$("gps").onclick=function(){
+ var m=$("pmsg");
+ if(!navigator.geolocation){m.textContent="الجهاز لا يدعم تحديد الموقع، اختر مدينتك من القائمة";return}
+ m.textContent="جارٍ تحديد موقعك…";
+ navigator.geolocation.getCurrentPosition(function(p){
+  P.g={lat:p.coords.latitude,lng:p.coords.longitude};P.u=true;pSave();
+  m.textContent="";ptSel();ptRender();
+ },function(){m.textContent="تعذّر تحديد موقعك، اختر مدينتك من القائمة"},{timeout:10000,maximumAge:600000});
+};
+setInterval(function(){if(tab==="p")ptRender()},1000);
+
 function isDark(){var a=root.getAttribute("data-theme");return a?a==="dark":true}
 $("theme").onclick=function(){var t=isDark()?"light":"dark";root.setAttribute("data-theme",t);put("adhkar-theme",t)};
 var st=get("adhkar-theme");root.setAttribute("data-theme",(st==="light")?"light":"dark");
