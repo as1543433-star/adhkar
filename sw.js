@@ -1,9 +1,10 @@
-const CACHE = 'wazakker-v1';
+
+const CACHE = 'wazakker-v2';
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE).then(c =>
-      c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'])
+      c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512%20(1).png'])
     )
   );
   self.skipWaiting();
