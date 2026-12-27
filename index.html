@@ -2508,4 +2508,23 @@
   };
 })();
 </script>
+  <style>
+  @media (max-width: 920px) {
+    /* شيل العنوان والجملة اللي تحته */
+    #viewAdhkar .ws-head { display: none; }
+
+    /* التاريخ جنب الاسم */
+    #mobHijri { margin-top: 0; white-space: nowrap; font-size: 0.62rem !important; }
+    .mob-header .icon-btn { width: 34px; height: 36px; }
+    #installBtn { height: 36px; padding: 0 11px; }
+  }
+</style>
+
+<script>
+(function () {
+  var hijri = document.getElementById('mobHijri');
+  var nextBar = document.getElementById('mobNextBar');
+  nextBar.previousElementSibling.appendChild(hijri);
+})();
+</script>
 </html>
