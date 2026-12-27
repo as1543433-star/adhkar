@@ -2459,4 +2459,53 @@
   m.href = 'manifest.json';
   document.head.appendChild(m);
   </script>
+  <style>
+  #installBtn {
+    height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+    background: var(--gold); color: var(--gold-ink);
+    font-family: inherit; font-size: 0.82rem; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; cursor: pointer;
+  }
+  #mobHijri { display: inline-block; margin-top: 6px; }
+</style>
+
+<script>
+(function () {
+  // لو مفتوح كتطبيق مش هنعرض الزرار
+  var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (installed) return;
+
+  var themeBtn = document.getElementById('mobThemeBtn');
+  var box = themeBtn.parentNode;
+
+  var btn = document.createElement('button');
+  btn.id = 'installBtn';
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>تثبيت';
+  box.insertBefore(btn, box.firstChild);
+
+  // ننقل التاريخ لسطر لوحده
+  var hijri = document.getElementById('mobHijri');
+  document.getElementById('mobNextBar').parentNode.appendChild(hijri);
+
+  var promptEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    promptEvent = e;
+  });
+
+  btn.onclick = function () {
+    if (promptEvent) {
+      promptEvent.prompt();
+      promptEvent = null;
+      return;
+    }
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      alert('من Safari: دوس زرار المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية».');
+    } else {
+      alert('لو التطبيق متثبت عندك هتلاقيه في قائمة التطبيقات. لو لأ، افتح الموقع في Chrome، ودوس الثلاث نقط، واختار «تثبيت التطبيق».');
+    }
+  };
+})();
+</script>
 </html>
