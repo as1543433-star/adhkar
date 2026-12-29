@@ -1,5 +1,4 @@
-
-const CACHE = 'wazakker-v2';
+const CACHE = 'wazakker-v3';
 
 self.addEventListener('install', e => {
   e.waitUntil(
